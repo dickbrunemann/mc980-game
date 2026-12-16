@@ -57,6 +57,7 @@ body[data-view=player] #stage{display:none}
 body[data-view=player] claude-header{display:none}
 body[data-view=solo] main{grid-template-columns:minmax(0,1fr) 440px}
 @media(max-width:900px){body[data-view=solo] main{grid-template-columns:minmax(0,1fr)}body[data-view=solo] #stage{min-height:58svh}}
+@media(max-width:700px){body[data-view=solo] #net{display:none}claude-header{gap:8px}claude-header .brand span{display:none}body[data-view=solo] .cc{align-content:start}body[data-view=solo] #stage{display:none}body[data-view=solo] #ctrl{max-height:none;min-height:calc(100svh - 56px)}}
 .primary{background:var(--red);color:#fff}.primary:hover{background:var(--hot)}
 .second{background:var(--blue);color:#fff}.second:hover{background:#0a66b4}
 </style>
@@ -791,7 +792,7 @@ window.G={get S(){return S},ROSTER,BY,ROLES,TEAMS,PARTS,get view(){return view},
 })();
 window.addEventListener('f3d-ready',()=>{$('load3d').hidden=true;window.F3D.setView(view);window.F3D.sync(v3d(),{code,view})});
 setTimeout(()=>{if(!window.F3D)$('load3d').textContent='3D view unavailable here. The game still works.'},15000);
-function fromHash(){const m=(location.hash||'').match(/^#join-([a-z0-9]{4})$/i);if(m&&view!=='player'){if(window.Intro)window.Intro.stop();joinAsPlayer(m[1]);return true}return false}
+function fromHash(){if(/^#practice$/i.test(location.hash||'')&&view!=='solo'){if(window.Intro)window.Intro.stop();$('b-solo').click();return true}const m=(location.hash||'').match(/^#join-([a-z0-9]{4})$/i);if(m&&view!=='player'){if(window.Intro)window.Intro.stop();joinAsPlayer(m[1]);return true}return false}
 window.addEventListener('hashchange',fromHash);
 if(!fromHash())setView('landing');
 }
