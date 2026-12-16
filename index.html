@@ -456,8 +456,7 @@ function apply(a){
 function go(st,secs){S.st=st;S.end=secs?Date.now()+secs*1000:0}
 function nextPhase(){
   if(S.st==='count'){go('play',PLAY);for(const k in S.pl){S.pl[k].r=0;S.pl[k].k=0}SFX.go()}
-  else if(S.st==='play'){if(S.rd>=ROUNDS-1){go('appr',APPR);SFX.win();confetti(9000)}else{go('part',PART);SFX.part()}}
-  else if(S.st==='part'){S.rd++;go('count',COUNT)}
+  else if(S.st==='play'){if(S.rd>=ROUNDS-1){go('appr',APPR);SFX.win();confetti(9000)}else{go('part',0);SFX.part()}}
   else if(S.st==='appr'){go('rank',0);confetti(5000)}
 }
 function stopLoop(){clearInterval(loopT);loopT=null}
@@ -629,7 +628,7 @@ function renderHUD(){
   if(!isHost())return;
   const sl=secLeft();
   $('h-phase').textContent=PHASE[S.st];
-  $('h-clock').textContent=S.st==='play'||S.st==='count'||S.st==='part'?fmtT(sl):'—';
+  $('h-clock').textContent=S.st==='play'||S.st==='count'?fmtT(sl):'—';
   $('h-round').textContent=S.st==='lobby'?`— / ${ROUNDS}`:`${Math.min(ROUNDS,S.rd+1)} / ${ROUNDS}`;
   $('h-part').textContent=S.st==='lobby'?'Platform ready':S.st==='play'||S.st==='count'?'Building: '+PARTS[S.rd].t:S.st==='part'?'✓ '+PARTS[S.rd].done:'✓ MC-980 complete';
   const inter=S.st==='part';const pk=partsDone()+S.st+S.rd+(inter?JSON.stringify(ranking().slice(0,10)):'');if($('parts').dataset.k!==pk){$('parts').dataset.k=pk;$('parts').innerHTML=inter?interimHTML():partsHTML();$('parts').classList.toggle('wide',inter)}
@@ -663,7 +662,7 @@ function phaseHTML(){
   if(S.st==='part'){
     const last=S.rd>=ROUNDS-1;
     return `<div class="banner"><p>Shift ${S.rd+1} complete</p><h2><span class="tick">✓</span>${esc(PARTS[S.rd].done)}</h2>
-      ${last?'':`<p>Teams rotate! Shift ${S.rd+2} starts in <b>${sl}</b></p>${assignHTML(S.rd+1)}`}</div>`;
+      ${last?'':`<p>Teams rotate! Next stations for shift ${S.rd+2}:</p>${assignHTML(S.rd+1)}<button class="primary" id="b-next" style="min-height:56px;font-size:19px;font-weight:800">Start shift ${S.rd+2}</button>`}</div>`;
   }
   if(S.st==='appr')return `<div class="appr"><span class="stamp">QC PASSED</span><h2>MC-980 tested and approved!</h2><p>Built by TANITA Europe in 4 minutes. Ready to ship to Amsterdam.</p></div>`;
   if(S.st==='rank'){
@@ -685,6 +684,7 @@ $('phase').addEventListener('click',e=>{
   if(b.id==='b-intro'){window.Intro&&window.Intro.play(()=>changed());return}
   if(b.id==='b-start'){hostStart();return}
   if(b.id==='b-end'){go('end',0);changed();return}
+  if(b.id==='b-next'&&S.st==='part'){S.rd++;go('count',COUNT);changed();return}
   if(b.id==='b-again'){stopLoop();for(const k in S.pl)Object.assign(S.pl[k],{p:0,r:0,n:0,ms:0});S.rd=0;go('lobby',0);changed()}
 });
 
@@ -723,7 +723,7 @@ function ctrlHTML(){
   let body='';
   if(S.st==='lobby'){const s1=STN[stOf(ti,0)];body=`<div class="center2"><h2>You're clocked in!</h2><p>Team <b style="color:${meta.c}">${esc(meta.t)}</b> starts at <b>${esc(s1.t)}</b>.</p><p>Please wait until the assembly line starts.</p></div>`}
   else if(S.st==='count'){const s=curStation(),sl=secLeft();body=`<div class="center2"><p>Shift ${S.rd+1} of ${ROUNDS} starts in</p><div class="huge">${sl>1?sl-1:'GO!'}</div><div class="st" style="width:100%"><h3>${esc(s.t)}</h3><p>${esc(s.d)}</p></div></div>`}
-  else if(S.st==='part'){const nx=S.rd<ROUNDS-1?STN[stOf(ti,S.rd+1)]:null,m=myRank();body=`<div class="center2"><h2><span class="tick">✓</span>${esc(PARTS[S.rd].done)}</h2><p>This shift: <b>${Math.round(myP.r)}</b> points · total <b>${Math.max(0,Math.round(myP.p))}</b>${m.r?` · you're <b>#${m.i+1}</b> of ${m.rk.length}`:''}</p>${nx?`<div class="st" style="width:100%"><p class="lbl">Next shift</p><h3>${esc(nx.t)}</h3><p>${esc(nx.d)}</p></div>`:''}</div>`}
+  else if(S.st==='part'){const nx=S.rd<ROUNDS-1?STN[stOf(ti,S.rd+1)]:null,m=myRank();body=`<div class="center2"><h2><span class="tick">✓</span>${esc(PARTS[S.rd].done)}</h2><p>This shift: <b>${Math.round(myP.r)}</b> points · total <b>${Math.max(0,Math.round(myP.p))}</b>${m.r?` · you're <b>#${m.i+1}</b> of ${m.rk.length}`:''}</p>${nx?`<div class="st" style="width:100%"><p class="lbl">Next shift</p><h3>${esc(nx.t)}</h3><p>${esc(nx.d)}</p></div>`:''}${nx?(view==='solo'?`<button class="primary big" data-next>Start shift ${S.rd+2}</button>`:'<p>Get ready: the host starts the next shift.</p>'):''}</div>`}
   else if(S.st==='appr')body=`<div class="center2"><h2>MC-980 tested and approved!</h2><p>Look at the shared screen. Your total: <b>${Math.max(0,Math.round(myP.p))}</b> points.</p></div>`;
   else if(S.st==='rank'){const m=myRank();body=`<div class="center2">${m.r?`<p>You finished</p><div class="huge">#${m.i+1}</div><p>of ${m.rk.length} · <b>${m.r.p}</b> points · ${fmtS(m.r.avg)} average answer time</p>${m.i<3?`<h2 style="color:#ffd35a">${TITLES[m.i]}${m.i===0?' · Employee of the Day':''}</h2>`:''}`:'<h2>Results are on the shared screen</h2>'}</div>`}
   else if(S.st==='end')body=`<div class="center2"><h2>Thanks for your hard work and happy holidays!</h2><p>From all of us at TANITA Europe.</p></div>`;
@@ -761,6 +761,7 @@ function unlockAudio(){try{ac=ac||new(window.AudioContext||window.webkitAudioCon
 $('ctrl').addEventListener('click',e=>{
   const pk=e.target.closest('[data-pick]');
   if(pk){const r=BY[pk.dataset.pick];if(!r)return;unlockAudio();me={id:r.id,name:r.name,role:r.role};q=[];seq=0;beat(true);pstep='welcome';SFX.ok();renderCtrl();return}
+  if(e.target.closest('[data-next]')&&view==='solo'&&S.st==='part'){S.rd++;go('count',COUNT);changed();return}
   if(e.target.closest('[data-ok]')){pstep='game';renderCtrl();return}
   if(e.target.closest('[data-mute]')){sound=!sound;lastKey='';renderCtrl();return}
   const b=e.target.closest('[data-act]');if(!b||b.disabled||S.st!=='play'||secLeft()<=0||Date.now()<lockUntil)return;
