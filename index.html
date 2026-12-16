@@ -357,44 +357,7 @@ const APP_URL=/^https?:$/.test(location.protocol)?location.origin+location.pathn
 const TITLES=['Champion MC-980 Builder','Senior Torque Master','Chief Bubble-Wrap Officer'];
 const URGENT_P=.18,INBOX_MAX=5,DELEG_T=['operations','finance','sales','management'];
 const STAGES=['Weighing platform & foot electrodes','Column & cable harness','Handgrips & cords','10.4" colour monitor'];
-const FIN=[
- ['Akihabara Precision Sensors','500× stainless steel 8-point BIA electrodes','¥420,000',1],
- ['Ginza VIP Karaoke Lounge','Management "team building" magnum sake bottles','¥680,000',0],
- ['Kyoto Display Optics Co.','10.4" tiltable touchscreens (rush air)','¥890,000',1],
- ['Shibuya Luxury Gifts','Solid gold-plated calibration weights','¥1,200,000',0],
- ['Osaka Load-Cell Corp','300 kg medical-grade strain gauges','¥540,000',1],
- ['Mount Fuji Helicopter Tours','Scenic aerial inspection of the factory roof','¥450,000',0],
- ['Narita Express Cargo','Emergency Christmas air-freight slot to Amsterdam','¥750,000',1],
- ['Harajuku Fashion Studio','Custom sequined Santa suits for robots','¥310,000',0],
- ['Yokohama Micro-Chips','Multi-frequency (1 kHz–1000 kHz) DSP boards','¥610,000',1],
- ['Roppongi Sushi Palace','Emergency omakase platter for 2 people','¥390,000',0],
- ['Sendai Cable Works','Shielded electrode cable harnesses ×800','¥280,000',1],
- ['Akasaka Spa Retreat','Executive "stress testing" hot-spring weekend','¥520,000',0],
- ['Nagoya Packaging','Shock-proof export crates for the MC-980','¥330,000',1],
- ['Tokyo Neon Signs','Flashing "World\'s best CFO" rooftop sign','¥240,000',0],
- ['Kobe Calibration Lab','Certified test weights for final QC','¥460,000',1],
- ['Odaiba Drone Show','500-drone Christmas light show over the factory','¥980,000',0],
- ['Hamamatsu Metal Works','Aluminium column extrusions ×300','¥510,000',1],
- ['Nagano Ski Resort','"Off-site strategy session" on the black slopes','¥720,000',0],
- ['Chiba Print Service','Thermal paper rolls for result printouts','¥120,000',1],
- ['Shinjuku Cat Café','Stress-relief cat cuddling for the finance team','¥150,000',0],
- ['Saitama Electronics','Power adapters with CE and UKCA marking','¥290,000',1],
- ['Asakusa Kimono Rental','Matching kimonos for the year-end photo','¥410,000',0],
- ['Kawasaki Logistics','Bonded warehouse storage for December','¥380,000',1],
- ['Akihabara Game Center','"Hand-eye coordination training" arcade tokens','¥95,000',0],
- ['Fukuoka Foam Co.','Custom foam inserts for MC-980 crates','¥170,000',1],
- ['Ginza Watch Boutique','Gold watches to "measure time more precisely"','¥2,400,000',0],
- ['Tokyo Test House','EMC testing for the new firmware','¥640,000',1],
- ['Kyoto Tea House','Private tea ceremony for robot arm 2','¥260,000',0],
- ['Quibus','Calibration of 15 MC-780MA units for a hospital','€1,950',1],
- ['Quibus','Calibration of Dick\'s bathroom scale at home','€95',0],
- ['proXoft','App Universe dark mode for the factory robots','€8,000',0],
- ['Freshdesk','34 extra licences for the bots in this game','€5,100',0],
- ['DHL Express','Next-day air freight for one AA battery to Lisbon','€640',0],
- ['Unknown sender (Gmail address)','"Urgent! Pay today, we have a new bank account"','€18,750',0],
- ['TANITA Corporation, Tokyo','OP-102 Bluetooth kits ×20 for MC-780MA orders','€2,600',1],
- ['Office supplies','Same toner invoice as last month, already paid','€430',0]
-].map(([v,i,c,ok])=>({v,i,c,ok}));
+const FIN=[["Quibus", "Calibration of 15 MC-780MA units for a hospital", "€1,950", 1], ["Quibus", "Calibration of Dick's bathroom scale at home", "€95", 0], ["proXoft", "App Universe dark mode for the factory robots", "€8,000", 0], ["Freshdesk", "34 extra licences for the bots in this game", "€5,100", 0], ["DHL Express", "Next-day air freight for one AA battery to Lisbon", "€640", 0], ["Unknown sender (Gmail address)", "\"Urgent! Pay today, we have a new bank account\"", "€18,750", 0], ["TANITA Corporation, Tokyo", "OP-102 Bluetooth kits ×20 for MC-780MA orders", "€2,600", 1], ["Office supplies", "Same toner invoice as last month, already paid", "€430", 0], ["Amazon", "Monthly seller fees for BC-545N and RD-545 sales", "€2,950", 1], ["Distributor in Denmark", "Credit request: DC-360 arrived damaged, photos attached", "€1,890", 1], ["Packaging supplier", "Repair shipping boxes with foam inserts ×100", "€680", 1], ["Webshop agency", "Magento hosting and security updates, December", "€1,200", 1], ["Webshop customer", "Refund for a BC-545N that was never sent back", "€129", 0], ["Amazon customer", "Full refund, keeps the scale, plus 50% for \"emotional damage\"", "€195", 0], ["Distributor", "Credit note for the 15% discount we already processed last month", "€860", 0], ["Consumer", "Warranty repair of a BC-545N that was dropped down the stairs", "€85", 0], ["Calibration lab", "Calibration of 20 BC-545N consumer scales for a gym", "€1,600", 0], ["Gym in Antwerp", "Fee for \"testing\" our demo MC-780MA for two years", "€2,400", 0], ["UPS", "Express shipment of one MC-580 screw to Barcelona", "€310", 0], ["Party supplier", "34 inflatable sumo suits for the Christmas party", "€1,700", 0], ["CTS warehouse", "Handling of the BC-545N webshop orders in the Christmas peak", "€3,480", 1], ["PostNL", "Return labels for RD-545 webshop returns, November", "€610", 1], ["UPS", "Pick-up of a faulty MC-780MA from a gym for repair", "€48", 1], ["TANITA Corporation, Tokyo", "Handgrip electrode cables ×10 for MC-780MA repairs", "€1,150", 1], ["TANITA Corporation, Tokyo", "Power adapters ×30 for DC-430 and DC-360 spare-part orders", "€720", 1], ["TANITA Corporation, Tokyo", "Replacement mSATA disks ×3 for MC-980MA repairs", "€540", 1], ["Expense claim · Sales Medical", "Train ticket to a hospital demo in Utrecht", "€46", 1], ["Expense claim · Technical service", "Parking at a gym for an MC-780MA repair visit", "€18", 1], ["Expense claim · Sales Export", "Hotel night for the distributor training in Madrid", "€135", 1], ["Expense claim · Operations", "Taxi to the post office with an urgent spare part", "€24", 1], ["Expense claim · Sales Fitness", "Protein shakes \"to test our BIA results\"", "€89", 0], ["Expense claim · Management", "Business-class flight to Tokyo for a meeting held on Teams", "€4,200", 0]].map(([v,i,c,ok])=>({v,i,c,ok}));
 const SALES=[
  ['Medical','University Hospital Amsterdam','"We need 4 MC-980MA-N Plus units for our nephrology and sarcopenia study before 2 January!"','Highlight 6-frequency ICW/ECW and phase angle precision, and lock in a priority air slot.','Tell them to use a bathroom scale until February.','Promise free lifetime sushi with every invoice.'],
  ['Fitness','Nordic Elite Performance Clubs','"Our members love segmental muscle and visceral fat tracking. Can you deliver for the New Year rush?"','Offer TANITA Pro app integration and a full analysis in under 30 seconds.','Say the MC-980 only measures shoe size right now.','Put them on hold and sing Jingle Bells.'],
@@ -412,6 +375,7 @@ const SALES=[
  ['Consumer','Premium pharmacy chain Munich','"Can customers use their results at home afterwards?"','Show how results sync to the My Tanita app.','Tell them to photograph the screen.','Say results disappear at midnight.'],
  ['Medical','Bariatric surgery centre Lyon','"Some of our patients weigh up to 250 kg."','Confirm the 300 kg capacity and the stable, wide platform.','Advise using two devices side by side.','Suggest measuring them only after surgery.'],
  ['Fitness','Hotel spa Amsterdam','"Guests want a quick, premium check-in experience."','Pitch the fast measurement and the sleek 10.4" touchscreen.','Offer a measuring tape at reception.','Suggest guests guess their body fat.'],
+ ['Fitness','L\'Orange Bleue','"Our members want their results in an app, not on paper."','Present the TANITA App Universe: results on the member\'s phone after every measurement.','Tell them paper is making a comeback.','Offer to fax every result.'],
  ['Fitness','Gym running Magicline','"We already use Magicline. Can our TANITA scale connect?"','Yes: set up the App Universe Magicline interface with our setup guide.','Tell them to switch software first.','Say TANITA scales only speak Japanese.'],
  ['Fitness','Gym chain with 50 clubs','"What discount do we get on the App Universe for 50 clubs?"','Note the request and get Jan\'s approval before promising any discount.','Give 90% off, it\'s Christmas.','Promise it free until 2030.'],
  ['Medical','NHS trust in Manchester','"Our IT team needs the clinical safety documents before we buy."','Offer TANITA PRO and plan a call about the DCB0129 and DTAC documents.','Send them a selfie with the scale.','Tell them IT departments worry too much.'],
