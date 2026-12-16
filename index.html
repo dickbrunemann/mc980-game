@@ -248,7 +248,8 @@ body[data-view=player] .cc{min-height:100svh;align-content:start}
 .gauge .perfect{position:absolute;top:0;bottom:0;background:#7dffb6}
 .gauge .needle{position:absolute;top:-2px;bottom:-2px;width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 10px #fff;border-radius:2px}
 .fb{min-height:1.5em;font-weight:700;text-align:center;font-size:16px}
-.fb.ok{color:#7dffb6}.fb.bad{color:#ff8aa0}
+.fb.ok{color:#7dffb6}
+#ctrl.locked [data-act]{opacity:.35;filter:grayscale(1)}.fb.bad{color:#ff8aa0}
 .inv{background:#f6f2ee;color:#1d2a3b;border-radius:14px;padding:14px;display:grid;gap:4px}
 .inv small{color:var(--blue);font-weight:700;font-size:13px}.inv b{font-size:19px;line-height:1.25}.inv em{font-style:normal;color:var(--red);font-weight:800;font-size:22px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -352,7 +353,7 @@ const PARTS=[
  {t:'Handgrips & cords',done:'Handgrips and cords attached'},
  {t:'Monitor',done:'Monitor placed on top'},
  {t:'Power on & software',done:'Switched on: software running'}];
-const PTS={ok:10,wrong:-5},TASKS=12;
+const PTS={ok:1,bull:2,wrong:0};
 const ROUNDS=4,PLAY=60,PART=12,COUNT=4,APPR=10;
 const APP_URL=/^https?:$/.test(location.protocol)?location.origin+location.pathname:'https://tanita-game.example/';
 const TITLES=['Champion MC-980 Builder','Senior Torque Master','Chief Bubble-Wrap Officer'];
@@ -438,13 +439,14 @@ function apply(a){
   if(S.st!=='play')return;
   const t=teamOf(a.pid);if(!t)return;const ti=TEAMS.indexOf(t),st=STN[stOf(ti,S.rd)].k;
   if(a.type!==st)return;
-  const p=S.pl[a.pid];if(!p||(p.k||0)>=TASKS)return;p.k=(p.k||0)+1;
+  const p=S.pl[a.pid];if(!p)return;p.k=(p.k||0)+1;
   const arg=Array.isArray(a.arg)?a.arg:[a.arg];let good=false;
-  if(st==='assembly')good=arg[0]>=1;
+  let bull=false;
+  if(st==='assembly'){good=arg[0]>=1;bull=arg[0]===2}
   else if(st==='procurement'){const c=FIN[mod(arg[0],FIN.length)];good=(arg[1]===1)===!!c.ok}
   else if(st==='client'){good=!!SALES[mod(arg[0],SALES.length)].o[mod(arg[1],3)][1]}
   else if(st==='control'){good=DELEG_T[mod(+arg[1],4)]===DELEG[mod(arg[0],DELEG.length)][1]}
-  const pts=good?PTS.ok:PTS.wrong;
+  const pts=bull?PTS.bull:good?PTS.ok:PTS.wrong;
   p.p+=pts;p.r+=pts;
   const ms=Math.max(150,Math.min(20000,+a.ms||0));
   if(pts>0&&ms){p.n++;p.ms+=ms}
@@ -688,9 +690,9 @@ $('phase').addEventListener('click',e=>{
 
 // ---------- phone controller ----------
 const GROUPS=[['Operations',r=>r.team==='Operations'],['Finance & accounting',r=>r.role==='finance'],['Sales · Fitness',r=>r.team==='Sales - Fitness'],['Sales · Medical',r=>r.team==='Sales - Medical'],['Sales · Export',r=>r.team==='Sales - Export'],['Sales · Consumer',r=>r.team==='Sales - Consumer'],['Management',r=>r.team==='Management']];
-let myDone=0,myRoundKey='',delegCur=0;
+let lockUntil=0,myDone=0,myPts=0,myRoundKey='',delegCur=0;
 function curStation(){return STN[stOf(myTeamIdx(),S.rd)]}
-function roundSync(){const k=S.st==='play'?'p'+S.rd:'';if(k&&k!==myRoundKey){myRoundKey=k;myDone=0;zone=.15+Math.random()*.7}}
+function roundSync(){const k=S.st==='play'?'p'+S.rd:'';if(k&&k!==myRoundKey){myRoundKey=k;myDone=0;myPts=0;zone=.15+Math.random()*.7}}
 function ctrlKey(){
   const base=[view,pstep,S.st,S.rd,view==='player'?!!hostPeer:1];
   if(view==='player'&&pstep==='pick')return base.concat(Object.keys(S.pl).filter(k=>S.pl[k].on).join()).join('|');
@@ -725,11 +727,11 @@ function ctrlHTML(){
   else if(S.st==='appr')body=`<div class="center2"><h2>MC-980 tested and approved!</h2><p>Look at the shared screen. Your total: <b>${Math.max(0,Math.round(myP.p))}</b> points.</p></div>`;
   else if(S.st==='rank'){const m=myRank();body=`<div class="center2">${m.r?`<p>You finished</p><div class="huge">#${m.i+1}</div><p>of ${m.rk.length} · <b>${m.r.p}</b> points · ${fmtS(m.r.avg)} average answer time</p>${m.i<3?`<h2 style="color:#ffd35a">${TITLES[m.i]}${m.i===0?' · Employee of the Day':''}</h2>`:''}`:'<h2>Results are on the shared screen</h2>'}</div>`}
   else if(S.st==='end')body=`<div class="center2"><h2>Thanks for your hard work and happy holidays!</h2><p>From all of us at TANITA Europe.</p></div>`;
-  else body=myDone>=TASKS?`<div class="center2"><h2><span class="tick">✓</span>Shift complete!</h2><p>You finished all ${TASKS} tasks: <b>${Math.round(myP.r)}</b> points this shift.</p><p>Wait for the next shift.</p></div>`:gameHTML(curStation());
+  else body=gameHTML(curStation());
   return `<div class="cc">${barHTML()}${body}</div>${welcome}`;
 }
 function gameHTML(stn){
-  const fb=`<p class="fb" id="fb"></p>`,head=`<div class="ghead"><b>${esc(stn.t)}</b><span>Task ${myDone+1} / ${TASKS}</span></div><p class="gline">${esc(stn.d)}</p>`;
+  const fb=`<p class="fb" id="fb"></p>`,head=`<div class="ghead"><b>${esc(stn.t)}</b><span>This shift: ${myPts} pts</span></div><p class="gline">${esc(stn.d)}</p>`;
   if(stn.k==='assembly')return `${head}<div class="st"><div class="gauge" aria-hidden="true"><div class="zone" id="zone"></div><div class="perfect" id="perf"></div><div class="needle" id="needle"></div></div>
       <button class="big" data-act="assembly">Calibrate!</button>${fb}</div>`;
   if(stn.k==='procurement'){const c=FIN[finCur];return `${head}<div class="st"><div class="inv"><small>${esc(c.v)}</small><b>${esc(c.i)}</b><em>${esc(c.c)}</em></div>
@@ -747,7 +749,9 @@ function updNums(){
 }
 function placeZone(){const z=$('zone'),p=$('perf');if(!z)return;z.style.left=(zone-.09)*100+'%';z.style.width='18%';p.style.left=(zone-.02)*100+'%';p.style.width='4%'}
 let needleP=.5;
-(function needleLoop(t){const n=$('needle');if(n){needleP=.5+.49*Math.sin(t/1000*2.6);n.style.left=needleP*100+'%'}requestAnimationFrame(needleLoop)})(0);
+let needlePh=0,needleT=0;
+function needleSpeed(){if(S.st!=='play')return 2.6;const el=Math.min(1,Math.max(0,1-(S.end-Date.now())/(PLAY*1000)));return 2.6*(1+el*.9)}
+(function needleLoop(t){const dt=needleT?Math.min(.1,(t-needleT)/1000):0;needleT=t;needlePh+=dt*needleSpeed();const n=$('needle');if(n){needleP=.5+.49*Math.sin(needlePh);n.style.left=needleP*100+'%'}requestAnimationFrame(needleLoop)})(0);
 function feedback(txt,ok){const f=$('fb');if(f){f.textContent=txt;f.className='fb '+(ok?'ok':'bad')}}
 function nextFin(){if(!finBag.length)finBag=shuffle([...FIN.keys()]);finCur=finBag.pop()}
 function nextSales(){if(!salesBag.length)salesBag=shuffle([...SALES.keys()]);salesCur=salesBag.pop();perm=shuffle([0,1,2])}
@@ -759,22 +763,24 @@ $('ctrl').addEventListener('click',e=>{
   if(pk){const r=BY[pk.dataset.pick];if(!r)return;unlockAudio();me={id:r.id,name:r.name,role:r.role};q=[];seq=0;beat(true);pstep='welcome';SFX.ok();renderCtrl();return}
   if(e.target.closest('[data-ok]')){pstep='game';renderCtrl();return}
   if(e.target.closest('[data-mute]')){sound=!sound;lastKey='';renderCtrl();return}
-  const b=e.target.closest('[data-act]');if(!b||b.disabled||S.st!=='play'||secLeft()<=0||myDone>=TASKS)return;
-  const act=b.dataset.act;let ok=false,msg='';
+  const b=e.target.closest('[data-act]');if(!b||b.disabled||S.st!=='play'||secLeft()<=0||Date.now()<lockUntil)return;
+  const act=b.dataset.act;let ok=false,msg='',gain=0;
   if(act==='assembly'){
-    const d=Math.abs(needleP-zone);ok=d<.09;send('assembly',ok?1:0);
-    msg=ok?(d<.02?`Spot on! +${PTS.ok}`:`Calibrated +${PTS.ok}`):`Missed the target ${PTS.wrong}`;zone=.15+Math.random()*.7;
+    const d=Math.abs(needleP-zone);ok=d<.09;const bull=d<.02;gain=bull?PTS.bull:ok?PTS.ok:0;send('assembly',bull?2:ok?1:0);
+    msg=bull?`Bullseye! +${PTS.bull}`:ok?`Calibrated +${PTS.ok}`:`Missed the target`;zone=.15+Math.random()*.7;
   }else if(act==='procurement'){
     const v=+b.dataset.v,c=FIN[finCur];ok=(v===1)===!!c.ok;send('procurement',[finCur,v]);nextFin();
-    msg=ok?(c.ok?`Approved +${PTS.ok}`:`Rejected: nice catch +${PTS.ok}`):(c.ok?`That was a real invoice ${PTS.wrong}`:`That was bogus ${PTS.wrong}`);
+    msg=ok?(c.ok?`Approved +${PTS.ok}`:`Rejected: nice catch +${PTS.ok}`):(c.ok?`That was a real invoice`:`That was bogus`);
   }else if(act==='client'){
     const i=salesCur,o=+b.dataset.o;ok=!!SALES[i].o[o][1];send('client',[i,o]);nextSales();
-    msg=ok?`Deal closed! +${PTS.ok}`:`The client hung up… ${PTS.wrong}`;
+    msg=ok?`Deal closed! +${PTS.ok}`:`The client hung up…`;
   }else if(act==='control'){
     const i=delegCur,o=+b.dataset.o;ok=DELEG_T[o]===DELEG[i][1];send('control',[i,o]);nextDeleg();
-    msg=ok?`Right team +${PTS.ok}`:`That was for ${ROLES[DELEG[i][1]].t} ${PTS.wrong}`;
+    msg=ok?`Right team +${PTS.ok}`:`That was for ${ROLES[DELEG[i][1]].t}`;
   }
-  myDone++;renderCtrl();feedback(msg,ok);ok?SFX.ok():SFX.bad();
+  if(act!=='assembly')gain=ok?PTS.ok:0;myDone++;myPts+=gain;renderCtrl();
+  if(!gain){lockUntil=Date.now()+1500;$('ctrl').classList.add('locked');setTimeout(()=>$('ctrl').classList.remove('locked'),1500);msg+=' · wait 1.5 s'}
+  feedback(msg,ok);gain>1?SFX.perfect():ok?SFX.ok():SFX.bad();
 });
 setInterval(()=>{if(isHost())renderHUD();if(view==='player'||view==='solo')renderCtrl();
   if(view==='player'&&hostPeer&&hostPeer!=='sim'&&Date.now()-lastG>9000){hostPeer=null;lastKey='';renderCtrl()}},500);
