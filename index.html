@@ -94,7 +94,7 @@ body[data-view=solo] main{grid-template-columns:minmax(0,1fr) 440px}
   @keyframes bob{50%{transform:translateY(-10px)}}
   .bauble{position:absolute;top:0;width:2px;background:#c9b48a;pointer-events:none}
   .bauble::after{content:"";position:absolute;left:50%;bottom:-34px;transform:translateX(-50%);width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 6%,var(--c) 30%,color-mix(in srgb,var(--c) 50%,#000) 100%);box-shadow:0 6px 16px rgba(0,0,0,.4)}
-  .holly{position:absolute;bottom:18px;left:18px;width:120px;opacity:.95;pointer-events:none}
+  .holly{position:absolute;bottom:18px;right:18px;width:120px;opacity:.95;pointer-events:none}
   @media(max-width:800px){.xmas{grid-template-columns:1fr}.xr{display:none}}
   </style>
   <section id="landing" class="ov">
@@ -109,7 +109,7 @@ body[data-view=solo] main{grid-template-columns:minmax(0,1fr) 440px}
         <p class="lead">A game for the whole team! Grab your phone, scan the code on the screen and help build a golden MC-980 in just 4 minutes.</p>
         <ul class="facts"><li><b>4</b>teams</li><li><b>4</b>shifts of 1 minute</li><li><b>1</b>champion builder</li></ul>
         <button class="primary start" id="b-host">Start the game</button>
-        <div class="minor"><span>Got a code instead?</span><div class="joinrow"><input id="joincode" maxlength="4" placeholder="CODE" autocomplete="off" aria-label="Room code"><button class="second" id="b-join">Join</button></div><button class="ghost" id="b-solo">Try it solo</button></div>
+        <div class="minor"><span>Got a code instead?</span><div class="joinrow"><input id="joincode" maxlength="4" placeholder="CODE" autocomplete="off" aria-label="Room code"><button class="second" id="b-join">Join</button></div><button class="ghost" id="b-solo">Try it solo</button><a href="ja/" style="color:var(--muted);font-size:14px">日本語版</a></div>
       </div>
       <div class="xr"><img id="landmc" alt="A golden MC-980" hidden></div>
     </div>
